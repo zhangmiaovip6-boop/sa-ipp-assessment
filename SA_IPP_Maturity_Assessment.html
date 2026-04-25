@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>南非 IPP 上游项目成熟度评审系统 · SA IPP Upstream Maturity Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b0f14;
+  --paper:#f5f1e8;
+  --paper-2:#ebe5d4;
+  --kraft:#d9cfb7;
+  --accent:#c8372d;     /* 南非红 */
+  --accent-2:#e8a33d;   /* 矿金 */
+  --accent-3:#1a5d3a;   /* 非洲绿 */
+  --accent-4:#2b4a7b;   /* 深蓝 */
+  --mute:#6b6256;
+  --line:#1a1a1a;
+  --ok:#1a5d3a;
+  --warn:#e8a33d;
+  --risk:#c8372d;
+  --shadow: 4px 4px 0 var(--ink);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--paper);color:var(--ink);font-family:'Noto Sans SC','Fraunces',serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(200,55,45,0.04) 0, transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(26,93,58,0.05) 0, transparent 45%),
+    repeating-linear-gradient(0deg, transparent 0, transparent 28px, rgba(11,15,20,0.025) 28px, rgba(11,15,20,0.025) 29px);
+  min-height:100vh;
+}
+/* ============ HEADER ============ */
+.masthead{
+  border-bottom:3px solid var(--ink);
+  padding:18px 32px 10px;
+  display:flex;justify-content:space-between;align-items:flex-end;
+  background:var(--paper);
+  position:sticky;top:0;z-index:50;
+  box-shadow:0 2px 0 var(--ink), 0 6px 18px rgba(0,0,0,0.04);
+}
+.masthead-left{display:flex;align-items:center;gap:18px}
+.logo-mark{
+  width:54px;height:54px;border:2px solid var(--ink);
+  display:grid;place-items:center;font-family:'Fraunces',serif;
+  font-weight:900;font-size:28px;background:var(--accent);color:var(--paper);
+  transform:rotate(-3deg);box-shadow:var(--shadow);
+}
+.title-block h1{
+  font-family:'Fraunces',serif;font-weight:900;font-size:28px;letter-spacing:-0.02em;line-height:1;
+}
+.title-block .sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mute);letter-spacing:0.15em;text-transform:uppercase;margin-top:4px}
+.masthead-right{display:flex;gap:14px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mute)}
+.masthead-right .chip{padding:4px 10px;border:1px solid var(--ink);border-radius:999px;background:var(--paper-2)}
+
+/* ============ NAV TABS ============ */
+.tabs{
+  border-bottom:2px solid var(--ink);
+  background:var(--paper-2);
+  padding:0 32px;display:flex;gap:0;overflow-x:auto;
+}
+.tab{
+  padding:14px 22px;cursor:pointer;font-weight:700;font-size:14px;
+  border-right:1px solid rgba(11,15,20,0.15);
+  color:var(--mute);transition:all .2s;white-space:nowrap;
+  font-family:'Noto Sans SC',sans-serif;
+  display:flex;align-items:center;gap:8px;
+}
+.tab .num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);font-weight:500}
+.tab:hover{background:var(--kraft);color:var(--ink)}
+.tab.active{background:var(--ink);color:var(--paper)}
+.tab.active .num{color:var(--accent-2)}
+
+/* ============ LAYOUT ============ */
+main{max-width:1440px;margin:0 auto;padding:32px}
+.panel{display:none;animation:fadeIn .35s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ============ HEADLINE TYPE ============ */
+.section-head{
+  display:flex;align-items:baseline;gap:20px;margin-bottom:22px;
+  border-bottom:2px solid var(--ink);padding-bottom:10px;
+}
+.section-head .dot{width:12px;height:12px;background:var(--accent);border-radius:50%;flex-shrink:0;transform:translateY(2px)}
+.section-head h2{font-family:'Fraunces',serif;font-weight:900;font-size:32px;letter-spacing:-0.02em;line-height:1}
+.section-head .en{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mute);letter-spacing:0.15em;text-transform:uppercase}
+
+/* ============ CARDS ============ */
+.grid{display:grid;gap:18px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:1000px){
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+}
+
+.card{
+  background:var(--paper);border:2px solid var(--ink);padding:20px;
+  box-shadow:var(--shadow);position:relative;
+  transition:transform .15s, box-shadow .15s;
+}
+.card:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.card h3{font-family:'Fraunces',serif;font-weight:700;font-size:20px;margin-bottom:10px;letter-spacing:-0.01em}
+.card .meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mute);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px}
+.card p{font-size:14px;color:var(--ink);margin-bottom:8px}
+.card .tag{display:inline-block;padding:2px 8px;background:var(--ink);color:var(--paper);font-family:'JetBrains Mono',monospace;font-size:10px;margin-right:4px;margin-top:4px}
+.card .tag.red{background:var(--accent)}
+.card .tag.green{background:var(--accent-3)}
+.card .tag.blue{background:var(--accent-4)}
+.card .tag.gold{background:var(--accent-2);color:var(--ink)}
+
+/* ============ TIMELINE ============ */
+.timeline{
+  position:relative;padding:30px 0 10px;
+  overflow-x:auto;
+}
+.timeline-track{
+  display:flex;min-width:1200px;position:relative;padding:40px 0 80px;
+}
+.timeline-track::before{
+  content:'';position:absolute;top:50%;left:0;right:0;height:3px;background:var(--ink);z-index:0;
+}
+.tl-node{
+  flex:1;position:relative;display:flex;flex-direction:column;align-items:center;z-index:1;
+}
+.tl-node .ball{
+  width:32px;height:32px;border:3px solid var(--ink);background:var(--paper);
+  border-radius:50%;display:grid;place-items:center;
+  font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;
+  box-shadow:var(--shadow);
+}
+.tl-node.milestone .ball{background:var(--accent);color:var(--paper)}
+.tl-node.gate .ball{background:var(--accent-2);color:var(--ink)}
+.tl-node.fc .ball{background:var(--accent-3);color:var(--paper);width:40px;height:40px}
+.tl-node .label{
+  position:absolute;text-align:center;font-size:11px;font-weight:700;
+  width:130px;line-height:1.3;
+}
+.tl-node:nth-child(odd) .label{top:-10px;transform:translateY(-100%)}
+.tl-node:nth-child(even) .label{bottom:-10px;transform:translateY(100%)}
+.tl-node .phase{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mute);margin-top:4px;letter-spacing:0.1em;text-transform:uppercase}
+
+/* ============ PROCESS FLOW ============ */
+.flow-swim{
+  border:2px solid var(--ink);background:var(--paper);margin:20px 0;
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.swim-row{display:grid;grid-template-columns:140px 1fr;border-bottom:1px solid var(--ink)}
+.swim-row:last-child{border-bottom:none}
+.swim-label{
+  background:var(--ink);color:var(--paper);padding:16px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  display:flex;align-items:center;
+}
+.swim-label.eskom{background:var(--accent-4)}
+.swim-label.ipp{background:var(--accent-3)}
+.swim-label.epc{background:var(--accent)}
+.swim-cells{display:flex;flex-wrap:wrap;gap:8px;padding:14px}
+.swim-cell{
+  padding:8px 12px;border:1.5px solid var(--ink);background:var(--paper-2);
+  font-size:12px;font-weight:500;min-width:100px;text-align:center;
+  position:relative;
+}
+.swim-cell.critical{background:var(--accent);color:var(--paper);border-color:var(--ink)}
+.swim-cell.gate{background:var(--accent-2);border-color:var(--ink);font-weight:700}
+
+/* ============ TABLE ============ */
+.data-table{
+  width:100%;border-collapse:collapse;border:2px solid var(--ink);
+  background:var(--paper);box-shadow:var(--shadow);margin:16px 0;
+  font-size:13px;
+}
+.data-table th{
+  background:var(--ink);color:var(--paper);padding:12px 14px;text-align:left;
+  font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;
+}
+.data-table td{padding:12px 14px;border-bottom:1px solid rgba(11,15,20,0.12);vertical-align:top}
+.data-table tr:nth-child(even) td{background:rgba(217,207,183,0.35)}
+.data-table tr:hover td{background:var(--kraft)}
+.data-table .code{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--accent);white-space:nowrap}
+.data-table ul{padding-left:16px;font-size:12px}
+.data-table ul li{margin-bottom:3px}
+
+/* ============ ASSESSMENT TOOL ============ */
+.tool-grid{display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start}
+@media (max-width:1200px){.tool-grid{grid-template-columns:1fr}}
+
+.project-info{
+  background:var(--ink);color:var(--paper);padding:20px;margin-bottom:20px;
+  border:2px solid var(--ink);box-shadow:var(--shadow);
+}
+.project-info h3{font-family:'Fraunces',serif;font-size:18px;margin-bottom:12px;color:var(--accent-2)}
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:900px){.info-grid{grid-template-columns:repeat(2,1fr)}}
+.info-grid label{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-2);font-family:'JetBrains Mono',monospace}
+.info-grid input, .info-grid select{
+  padding:8px 10px;background:var(--paper);color:var(--ink);border:1.5px solid var(--paper);
+  font-family:'Noto Sans SC',sans-serif;font-size:13px;
+}
+.info-grid input:focus, .info-grid select:focus{outline:2px solid var(--accent-2);outline-offset:-1px}
+
+.category-block{
+  background:var(--paper);border:2px solid var(--ink);margin-bottom:18px;
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.cat-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 18px;background:var(--ink);color:var(--paper);cursor:pointer;
+  user-select:none;
+}
+.cat-head .left{display:flex;align-items:center;gap:14px}
+.cat-head .num{
+  width:32px;height:32px;display:grid;place-items:center;background:var(--accent);
+  font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;
+}
+.cat-head h3{font-family:'Fraunces',serif;font-size:18px;font-weight:700}
+.cat-head .weight{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-2);letter-spacing:0.1em}
+.cat-head .score-pill{
+  padding:6px 12px;background:var(--paper);color:var(--ink);
+  font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;min-width:80px;text-align:center;
+}
+.cat-head .chevron{transition:transform .25s;font-size:18px;margin-left:12px}
+.cat-body.collapsed{display:none}
+.cat-head.collapsed .chevron{transform:rotate(-90deg)}
+
+.criterion{
+  padding:14px 18px;border-bottom:1px solid rgba(11,15,20,0.1);
+  display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:center;
+}
+@media (max-width:900px){.criterion{grid-template-columns:1fr}}
+.criterion:last-child{border-bottom:none}
+.crit-info .name{font-weight:700;font-size:14px;margin-bottom:3px}
+.crit-info .en{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mute);letter-spacing:0.08em;text-transform:uppercase}
+.crit-info .desc{font-size:12px;color:var(--mute);margin-top:4px;line-height:1.4}
+.crit-info .refs{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+.crit-info .refs span{font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 6px;background:var(--kraft);color:var(--ink);letter-spacing:0.08em}
+
+.score-radio{display:flex;gap:4px;align-items:center}
+.score-radio input{display:none}
+.score-radio label{
+  flex:1;text-align:center;padding:8px 4px;border:1.5px solid var(--ink);
+  font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;cursor:pointer;
+  background:var(--paper);transition:all .15s;
+}
+.score-radio input:checked + label{background:var(--ink);color:var(--paper)}
+.score-radio input[value="0"]:checked + label{background:#8b2620;color:var(--paper)}
+.score-radio input[value="1"]:checked + label{background:var(--accent);color:var(--paper)}
+.score-radio input[value="2"]:checked + label{background:var(--accent-2);color:var(--ink)}
+.score-radio input[value="3"]:checked + label{background:#7a9b3a;color:var(--paper)}
+.score-radio input[value="4"]:checked + label{background:var(--accent-3);color:var(--paper)}
+
+.score-note{
+  margin-top:8px;
+}
+.score-note textarea{
+  width:100%;padding:6px 8px;border:1px solid var(--ink);font-family:'Noto Sans SC',sans-serif;
+  font-size:12px;min-height:36px;resize:vertical;background:rgba(255,255,255,0.6);
+}
+
+/* ============ SIDEBAR (scores) ============ */
+.sidebar{position:sticky;top:120px}
+.score-panel{
+  background:var(--ink);color:var(--paper);padding:22px;border:2px solid var(--ink);
+  box-shadow:var(--shadow);margin-bottom:18px;
+}
+.score-panel h3{font-family:'Fraunces',serif;font-size:18px;color:var(--accent-2);margin-bottom:16px;border-bottom:1px solid var(--accent-2);padding-bottom:8px}
+.total-score{text-align:center;padding:20px 0;border-bottom:1px dashed rgba(255,255,255,0.2);margin-bottom:14px}
+.total-score .num{font-family:'Fraunces',serif;font-weight:900;font-size:64px;line-height:1;color:var(--accent-2)}
+.total-score .out{font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(255,255,255,0.5);margin-top:4px}
+.total-score .rating{
+  display:inline-block;margin-top:12px;padding:6px 18px;background:var(--accent-2);color:var(--ink);
+  font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;letter-spacing:0.12em;
+}
+
+.cat-score-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:13px}
+.cat-score-row .name{flex:1}
+.cat-score-row .bar-wrap{flex:2;background:rgba(255,255,255,0.1);height:6px;margin:0 10px;position:relative}
+.cat-score-row .bar{height:100%;background:var(--accent-2);transition:width .4s}
+.cat-score-row .val{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--accent-2);font-size:11px;min-width:48px;text-align:right}
+
+.gate-status{background:var(--paper);color:var(--ink);padding:18px;border:2px solid var(--ink);box-shadow:var(--shadow);margin-bottom:18px}
+.gate-status h3{font-family:'Fraunces',serif;font-size:16px;margin-bottom:12px;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.gate-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:12px;border-bottom:1px dotted rgba(11,15,20,0.15)}
+.gate-row:last-child{border-bottom:none}
+.gate-row .light{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}
+.gate-row .light.red{background:var(--risk)}
+.gate-row .light.yellow{background:var(--warn)}
+.gate-row .light.green{background:var(--ok)}
+.gate-row .light.gray{background:var(--mute)}
+
+.action-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  padding:10px 18px;background:var(--accent);color:var(--paper);border:2px solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink);font-weight:700;font-size:13px;cursor:pointer;
+  font-family:'Noto Sans SC',sans-serif;transition:all .12s;
+}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn.dark{background:var(--ink);color:var(--paper)}
+.btn.gold{background:var(--accent-2);color:var(--ink)}
+.btn.green{background:var(--accent-3);color:var(--paper)}
+
+/* ============ RADAR ============ */
+.radar-wrap{background:var(--paper);border:2px solid var(--ink);box-shadow:var(--shadow);padding:16px;margin-bottom:18px}
+.radar-wrap h3{font-family:'Fraunces',serif;font-size:16px;margin-bottom:8px;text-align:center}
+
+/* ============ NARRATIVE ============ */
+.lede{
+  font-family:'Fraunces',serif;font-size:22px;font-weight:500;font-style:italic;
+  line-height:1.5;letter-spacing:-0.01em;margin:8px 0 28px;
+  padding:16px 24px;border-left:4px solid var(--accent);background:rgba(255,255,255,0.4);
+}
+.lede::first-letter{
+  font-size:48px;font-weight:900;float:left;line-height:1;padding-right:8px;padding-top:4px;color:var(--accent);
+}
+
+.kv-list{list-style:none}
+.kv-list li{
+  padding:10px 0;border-bottom:1px dotted rgba(11,15,20,0.2);
+  display:grid;grid-template-columns:200px 1fr;gap:16px;
+  font-size:13px;
+}
+.kv-list li:last-child{border-bottom:none}
+.kv-list .k{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);font-weight:700;letter-spacing:0.08em;text-transform:uppercase}
+
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pill{
+  display:inline-block;padding:3px 10px;border:1px solid var(--ink);
+  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;
+  background:var(--paper-2);
+}
+.pill.red{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.pill.gold{background:var(--accent-2);color:var(--ink);border-color:var(--accent-2)}
+
+.callout{
+  border:2px dashed var(--accent);padding:16px 20px;margin:18px 0;
+  background:rgba(200,55,45,0.04);
+  position:relative;
+}
+.callout::before{
+  content:'!';position:absolute;left:-16px;top:-16px;width:32px;height:32px;
+  background:var(--accent);color:var(--paper);font-family:'Fraunces',serif;font-weight:900;
+  font-size:22px;display:grid;place-items:center;border-radius:50%;box-shadow:var(--shadow);
+}
+.callout strong{display:block;margin-bottom:6px;font-family:'Fraunces',serif;font-size:16px}
+
+.matrix-legend{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 14px;font-size:11px;font-family:'JetBrains Mono',monospace}
+.matrix-legend span{display:flex;align-items:center;gap:6px}
+.matrix-legend i{width:14px;height:14px;display:inline-block;border:1px solid var(--ink)}
+
+/* ============ FOOTER ============ */
+footer{
+  border-top:3px solid var(--ink);margin-top:40px;padding:24px 32px;
+  background:var(--paper-2);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mute);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;
+}
+footer .brand{font-family:'Fraunces',serif;font-weight:700;font-size:14px;color:var(--ink);font-style:italic}
+
+/* ============ REPORT AREA ============ */
+#report-output{
+  background:var(--paper);border:2px solid var(--ink);padding:30px;box-shadow:var(--shadow);
+  min-height:300px;display:none;
+}
+#report-output.show{display:block}
+#report-output h3{font-family:'Fraunces',serif;font-size:24px;margin-bottom:14px;border-bottom:1px solid var(--ink);padding-bottom:8px}
+#report-output .rec{margin:10px 0;padding:10px 14px;border-left:3px solid var(--accent);background:rgba(200,55,45,0.04);font-size:13px}
+
+/* Print */
+@media print{
+  .tabs, footer, .action-row, .sidebar{display:none!important}
+  .panel{display:block!important;page-break-after:always}
+  body{background:#fff}
+  .card:hover, .btn:hover{transform:none;box-shadow:var(--shadow)}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="masthead">
+  <div class="masthead-left">
+    <div class="logo-mark">iP</div>
+    <div class="title-block">
+      <h1>南非 IPP 上游项目成熟度评审系统</h1>
+      <div class="sub">SA INDEPENDENT POWER PRODUCER · UPSTREAM MATURITY ASSESSMENT · v1.0</div>
+    </div>
+  </div>
+  <div class="masthead-right">
+    <span class="chip">ZAR/USD</span>
+    <span class="chip" id="today-date"></span>
+    <span class="chip">CONFIDENTIAL</span>
+  </div>
+</header>
+
+<!-- ============ NAV ============ -->
+<nav class="tabs">
+  <div class="tab active" data-tab="overview"><span class="num">01</span>上游框架概览</div>
+  <div class="tab" data-tab="lifecycle"><span class="num">02</span>项目全生命周期</div>
+  <div class="tab" data-tab="gau"><span class="num">03</span>GAU-PLCM 并网流程</div>
+  <div class="tab" data-tab="permits"><span class="num">04</span>许可证与合规矩阵</div>
+  <div class="tab" data-tab="contracts"><span class="num">05</span>六大合同体系</div>
+  <div class="tab" data-tab="reippp"><span class="num">06</span>REIPPPP 投标</div>
+  <div class="tab" data-tab="assess"><span class="num">07</span>★ 成熟度评审工具</div>
+  <div class="tab" data-tab="governance"><span class="num">08</span>内部评审机制</div>
+</nav>
+
+<main>
+
+<!-- ============ 01 OVERVIEW ============ -->
+<section class="panel active" id="overview">
+  <div class="section-head">
+    <div class="dot"></div>
+    <div>
+      <h2>上游框架概览</h2>
+      <div class="en">UPSTREAM FRAMEWORK · WHAT DRIVES FINANCIAL CLOSE</div>
+    </div>
+  </div>
+
+  <div class="lede">南非 IPP 上游开发，本质上是一场围绕"<b>可融资性（Bankability）</b>"展开的系统性工程——
+    股东出钱、银行放贷、Eskom 付电费、政府兜底、银行可接管、EPC 负责建成。任何一环缺失，项目都无法到达财务关闭（FC）。</div>
+
+  <div class="grid grid-3">
+    <div class="card">
+      <div class="meta">REGULATORY PILLAR</div>
+      <h3>监管与许可</h3>
+      <p>NERSA 发电许可证是不可跨越的核心卡点；DFFE 环评批复（EA）、水务许可（WULA）、民航批复（CAA）、文化遗产（SAHRA）逐项到位。</p>
+      <div class="pill-row">
+        <span class="pill red">NERSA</span>
+        <span class="pill">DFFE/DEA</span>
+        <span class="pill">SAHRA</span>
+        <span class="pill">CAA/ATNS</span>
+        <span class="pill">DWS</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="meta">GRID PILLAR</div>
+      <h3>电网接入</h3>
+      <p>Eskom / NTCSA 主导：GAU Application → CEL → BQ → ICGAR → TEF → CRA/DRA/ERA；GCCA 2025（含 Addendum）决定容量在哪里可用。</p>
+      <div class="pill-row">
+        <span class="pill red">GAU</span>
+        <span class="pill">CEL 12m</span>
+        <span class="pill">BQ 120d</span>
+        <span class="pill gold">ICGAR</span>
+        <span class="pill">TEF</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="meta">COMMERCIAL PILLAR</div>
+      <h3>商务与融资</h3>
+      <p>PPA（收入）+ IA（政府兜底）+ DA（银行接管权）+ Equity Agreement（股东结构）+ SHIM（职责分工）+ EPC（建设保障）= Financial Close。</p>
+      <div class="pill-row">
+        <span class="pill red">PPA 20Y</span>
+        <span class="pill">IA</span>
+        <span class="pill">DA</span>
+        <span class="pill">Equity</span>
+        <span class="pill gold">SHIM</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="meta">LOCAL CONTENT PILLAR</div>
+      <h3>本地化与 B-BBEE</h3>
+      <p>REIPPPP 投标硬性要求：BEE 股东比例（通常 ≥30%）、社区信托股权（约 5-10%）、本地采购（≈38%）、工作机会、ED/SDL&I。</p>
+      <div class="pill-row">
+        <span class="pill red">B-BBEE</span>
+        <span class="pill">Community Trust</span>
+        <span class="pill">ED</span>
+        <span class="pill">CIDB</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="meta">SITE PILLAR</div>
+      <h3>场址与资源</h3>
+      <p>土地产权/租赁 + 地役权 + 资源数据（至少 1 年现场 + 卫星；风电还要考虑 Met Mast）+ 微观选址 + GIS 敏感性层。</p>
+      <div class="pill-row">
+        <span class="pill">Land Title</span>
+        <span class="pill">Lease</span>
+        <span class="pill">Servitude</span>
+        <span class="pill gold">1Y Data</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="meta">FINANCIAL PILLAR</div>
+      <h3>造价与融资模型</h3>
+      <p>Budget Code（WBS 型费用编码）是 Bankable Model 的输入基础：Development 成本、EPC、Owner's Cost、Financing、Contingency。</p>
+      <div class="pill-row">
+        <span class="pill">1000 Dev</span>
+        <span class="pill">2000 EPC</span>
+        <span class="pill">3000 Owner</span>
+        <span class="pill">4000 Fin</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>FIRST READY, FIRST SERVED — 新范式</strong>
+    Bid Window 6 电网抢配失败后，Eskom 启动 ICGAR 机制，CEL/BQ 的发放从"先到先得"转向"先就绪先得"。这对开发商意味着：环评批复、资源数据、土地、NERSA 申请必须在 CEL/BQ 申请阶段就基本就位，否则无法进入正式容量预留。
+  </div>
+
+</section>
+
+<!-- ============ 02 LIFECYCLE ============ -->
+<section class="panel" id="lifecycle">
+  <div class="section-head">
+    <div class="dot"></div>
+    <div>
+      <h2>项目全生命周期与时间节点</h2>
+      <div class="en">PRE-PROJECT · CONCEPT · DEFINITION · EXECUTION</div>
+    </div>
+  </div>
+
+  <p style="margin-bottom:20px">以 Eskom Project Life Cycle 为骨架，叠加 IPP Domain 与 EPC Domain 的关键节点。CRA / DRA / ERA 三个合同，是阶段间的"红色门闸"。</p>
+
+  <div class="timeline">
+    <div class="timeline-track">
+      <div class="tl-node milestone">
+        <div class="label">GAU Application<br><span class="phase">Pre-Project · M0</span></div>
+        <div class="ball">M0</div>
+      </div>
+      <div class="tl-node">
+        <div class="label">Pay Cost Estimate Fee</div>
+        <div class="ball">01</div>
+      </div>
+      <div class="tl-node gate">
+        <div class="label">CEL 签发<br><span class="phase">Valid 12 months</span></div>
+        <div class="ball">CEL</div>
+      </div>
+      <div class="tl-node">
+        <div class="label">Accept CEL + 申请 BQ</div>
+        <div class="ball">02</div>
+      </div>
+      <div class="tl-node milestone">
+        <div class="label">ICGAR Submission<br><span class="phase">+ 环评/NERSA/CAA/WULA/土地</span></div>
+        <div class="ball">IC</div>
+      </div>
+      <div class="tl-node gate">
+        <div class="label">ICGAR Letter + CRA<br><span class="phase">Concept Gate</span></div>
+        <div class="ball">CRA</div>
+      </div>
+      <div class="tl-node">
+        <div class="label">TEF 技术评审</div>
+        <div class="ball">TEF</div>
+      </div>
+      <div class="tl-node gate">
+        <div class="label">BQ Award<br><span class="phase">Valid 120 days</span></div>
+        <div class="ball">BQ</div>
+      </div>
+      <div class="tl-node">
+        <div class="label">Accept BQ + Post Guarantee</div>
+        <div class="ball">03</div>
+      </div>
+      <div class="tl-node gate">
+        <div class="label">DRA + LNTP<br><span class="phase">Definition Gate</span></div>
+        <div class="ball">DRA</div>
+      </div>
+      <div class="tl-node fc">
+        <div class="label">FINANCIAL CLOSE<br><span class="phase">ERA · NTP · Execute</span></div>
+        <div class="ball">FC</div>
+      </div>
+      <div class="tl-node">
+        <div class="label">RETEC · COD</div>
+        <div class="ball">COD</div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Fraunces',serif;font-size:22px;margin:30px 0 12px">关键时间节点与有效期</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:20%">节点</th>
+        <th style="width:15%">主导方</th>
+        <th style="width:15%">有效期 / 周期</th>
+        <th>核心含义与风险</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="code">CEL<br>Cost Estimate Letter</td>
+        <td>Eskom / NTCSA</td>
+        <td><b>12 个月</b>（自签发日起）</td>
+        <td>非约束性估算报价，12 个月内未启动 BQ 申请则失效；需按期支付 Cost Estimate Fee 和后续 BQ Application Fee。</td>
+      </tr>
+      <tr>
+        <td class="code">BQ<br>Budget Quote</td>
+        <td>Eskom / NTCSA</td>
+        <td><b>120 天</b>（自签发日起）</td>
+        <td>正式接入报价；接受后需支付全额费用并提交 ICGAR 履约保函（Post ICGAR Guarantee），真正锁定容量。</td>
+      </tr>
+      <tr>
+        <td class="code">ICGAR<br>Assessment</td>
+        <td>Eskom 技术 + TEF</td>
+        <td>滚动评审</td>
+        <td>并网合规技术审查（PSSE/DigSILENT 模型、电压无功、LVRT、PPC 控制）；TEF 可批准/附条件批准/要求补充/拒绝。</td>
+      </tr>
+      <tr>
+        <td class="code">EIA / EA</td>
+        <td>DFFE + 省环境厅</td>
+        <td><b>Scoping 44 天 + EIA Report 106 天 + 审批</b>，总计约 <b>12-18 月</b></td>
+        <td>按 NEMA EIA Regulations 2014 (as amended) 执行；Listing Notice 1/2/3 决定是 BA 还是 S&EIR；含公众参与期。</td>
+      </tr>
+      <tr>
+        <td class="code">WULA<br>Water Use License</td>
+        <td>DWS</td>
+        <td>法定 <b>300 天</b>（常延至 12-24 月）</td>
+        <td>《National Water Act》第 21 节触发；若仅一般授权（GA），周期较短。</td>
+      </tr>
+      <tr>
+        <td class="code">NERSA<br>Generation License</td>
+        <td>NERSA</td>
+        <td>法定 <b>120 工作日</b></td>
+        <td>装机 &gt; 100 kW 且并网须在 NERSA 注册；装机 ≥ 1 MW 或独立卖电须申请 Generation License；许可是 FC 前置条件。</td>
+      </tr>
+      <tr>
+        <td class="code">PPA<br>Power Purchase Agreement</td>
+        <td>Eskom / 私营买方</td>
+        <td>15-20 年</td>
+        <td>REIPPPP 下为 Eskom；私营模式为 C&I 买方 + Wheeling；银行最看重现金流稳定可预测。</td>
+      </tr>
+      <tr>
+        <td class="code">Financial Close</td>
+        <td>项目公司 + 银行</td>
+        <td>投标中标后通常 <b>6-12 月</b>（BW6-BW7 经验）</td>
+        <td>所有 CPs（Conditions Precedent）满足：股权到位、所有许可、CRA/DRA/ERA、IA、PPA、EPC、保险、ESAP 等。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>关键经验数据（BW7）</strong>
+    BW7 要求中标项目在 Commercial Close 后 <b>24 个月内</b>并网。主权债务覆盖比例降至 <b>80%</b>，剩余 20% 需投标人自行承担违约风险——直接推高投标电价。
+  </div>
+
+</section>
+
+<!-- ============ 03 GAU ============ -->
+<section class="panel" id="gau">
+  <div class="section-head">
+    <div class="dot"></div>
+    <div>
+      <h2>GAU-PLCM 并网审批流程</h2>
+      <div class="en">GRID ACCESS UNIT · PROJECT LIFE CYCLE MODEL</div>
+    </div>
+  </div>
+
+  <p style="margin-bottom:14px">Eskom 发电项目按容量分三类，走不同流程：</p>
+  <div class="grid grid-3" style="margin-bottom:24px">
+    <div class="card" style="background:linear-gradient(135deg,#ebe5d4 0%,#d9cfb7 100%)">
+      <div class="meta">KEY GENERATORS</div>
+      <h3>≥ 50 MW</h3>
+      <p>完整 GAU 流程，Transmission Connected（≥132 kV），对应 REIPPPP / RMIPPPP / 大型私营项目。</p>
+      <span class="tag red">FULL PROCESS</span>
+    </div>
+    <div class="card">
+      <div class="meta">LARGE GENERATORS</div>
+      <h3>1 – 50 MW</h3>
+      <p>Distribution Connected，需 NERSA Generation License；多为 Wheeling 项目。</p>
+      <span class="tag gold">LICENSED</span>
+    </div>
+    <div class="card">
+      <div class="meta">MICRO / SSEG</div>
+      <h3>&lt; 1 MW</h3>
+      <p>Small Scale Embedded Generation，≤ 100 kVA 向 Distributor 注册，&gt; 100 kVA 向 NERSA 注册。</p>
+      <span class="tag green">REGISTER</span>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Fraunces',serif;font-size:22px;margin-bottom:10px">四阶段泳道流程（IPP · EPC · Eskom 接口）</h3>
+
+  <div class="flow-swim">
+    <div class="swim-row">
+      <div class="swim-label ipp">IPP DOMAIN</div>
+      <div class="swim-cells">
+        <div class="swim-cell">提交 GAU 申请</div>
+        <div class="swim-cell">支付 CEL 费</div>
+        <div class="swim-cell gate">接受 CEL + 申请 BQ</div>
+        <div class="swim-cell">支付 BQ 申请费</div>
+        <div class="swim-cell critical">提交 ICGAR 资料包</div>
+        <div class="swim-cell gate">接受 BQ + 缴纳保证金</div>
+        <div class="swim-cell">FC 融资关闭</div>
+      </div>
+    </div>
+    <div class="swim-row">
+      <div class="swim-label eskom">ESKOM DOMAIN</div>
+      <div class="swim-cells">
+        <div class="swim-cell">Consultation Phase</div>
+        <div class="swim-cell gate">签发 CEL</div>
+        <div class="swim-cell">Grid Study / ICGAR 评估</div>
+        <div class="swim-cell">TEF 技术评审</div>
+        <div class="swim-cell critical">ICGAR Assessment Letter</div>
+        <div class="swim-cell gate">CRA 签署</div>
+        <div class="swim-cell">BQ Award</div>
+        <div class="swim-cell">DRA 签署</div>
+        <div class="swim-cell critical">ERA 签署</div>
+        <div class="swim-cell">RETEC 验收</div>
+      </div>
+    </div>
+    <div class="swim-row">
+      <div class="swim-label epc">EPC DOMAIN</div>
+      <div class="swim-cells">
+        <div class="swim-cell">设计顾问任命</div>
+        <div class="swim-cell">方案概念设计（TEF 审批）</div>
+        <div class="swim-cell">LNTP 采购启动</div>
+        <div class="swim-cell">详细设计（DRT 审批）</div>
+        <div class="swim-cell gate">NTP 正式开工</div>
+        <div class="swim-cell">施工/并网调试</div>
+        <div class="swim-cell critical">COD 商业运行日</div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Fraunces',serif;font-size:22px;margin:28px 0 10px">ICGAR 五类资料包清单（"IGCAR 新要求"）</h3>
+  <table class="data-table">
+    <thead>
+      <tr><th>类别</th><th>资料</th><th>关键点</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td rowspan="3" style="background:rgba(200,55,45,0.08)"><b>原始要求<br>Original Requirements</b></td>
+        <td>Receipt of CEL</td>
+        <td>证明 CEL 已签发且在有效期内（12 个月）。</td>
+      </tr>
+      <tr>
+        <td>Request for BQ</td>
+        <td>已正式发起 BQ 申请并支付申请费。</td>
+      </tr>
+      <tr>
+        <td>Proof of NERSA Application</td>
+        <td>NERSA 发电许可证 <b>申请受理证明</b>（非发证）。</td>
+      </tr>
+      <tr>
+        <td rowspan="5" style="background:rgba(232,163,61,0.12)"><b>附加要求<br>Additional Requirements</b></td>
+        <td>Environmental Authorisation</td>
+        <td>EA 已申请 / 已获批（视 BQ 阶段要求）。</td>
+      </tr>
+      <tr>
+        <td>CAA / ATNS Approval</td>
+        <td>民航批复或已提交申请（风电项目尤为重要）。</td>
+      </tr>
+      <tr>
+        <td>Consent in terms of Subdivision of Land Act</td>
+        <td>土地分割同意（Application 阶段即可）。</td>
+      </tr>
+      <tr>
+        <td>Water Use License Authorisation (WULA)</td>
+        <td>WULA 申请（如触发 Section 21 用水）。</td>
+      </tr>
+      <tr>
+        <td>PPA Term Sheet</td>
+        <td>已与 Offtaker 签署 Term Sheet。</td>
+      </tr>
+      <tr>
+        <td rowspan="3" style="background:rgba(26,93,58,0.08)"><b>ICGAR 技术<br>ICGAR Technical</b></td>
+        <td>Grid Connection Study Report</td>
+        <td>潮流/短路/稳定/电网影响分析，PSSE 或 DigSILENT 模型。</td>
+      </tr>
+      <tr>
+        <td>Dynamic Studies</td>
+        <td>FRT/LVRT、振荡稳定性、控制系统协调。</td>
+      </tr>
+      <tr>
+        <td>Design Consultant Letter</td>
+        <td>指定南非 ECSA 注册工程师（Pr Eng）担任设计顾问。</td>
+      </tr>
+      <tr>
+        <td rowspan="2" style="background:rgba(43,74,123,0.08)"><b>容量锁定<br>Capacity Reservation</b></td>
+        <td>Grid Capacity Allocation Guarantee</td>
+        <td>容量预留金融保函（至 BQ 颁奖时正式落实）。</td>
+      </tr>
+      <tr>
+        <td>Self-Build Design Consultant 任命</td>
+        <td>若选择自建送出工程，需在 BQ 前任命。</td>
+      </tr>
+      <tr>
+        <td style="background:rgba(200,55,45,0.08)"><b>资源数据<br>Resource Data</b></td>
+        <td>1 年现场风/光数据 + 卫星数据</td>
+        <td>风电：现场风塔 ≥ 1 年；光伏：1 年卫星数据（现场数据加分）。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>ICGAR 保函机制</strong>
+    ICGAR 只是纸面审查，Eskom 担心"你设计说的好、建出来不达标"，所以要求 <b>Post ICGAR Guarantee</b> 作为履约保函。如电站最终未达到 Grid Code（电压/无功/频率/LVRT 能力），Eskom 有权扣款。这直接影响 EPC 的设备选型（STATCOM、SVG）与 PPC 控制策略。
+  </div>
+
+</section>
+
+<!-- ============ 04 PERMITS ============ -->
+<section class="panel" id="permits">
+  <div class="section-head">
+    <div class="dot"></div>
+    <div>
+      <h2>许可证与合规矩阵</h2>
+      <div class="en">PERMIT & COMPLIANCE MATRIX</div>
+    </div>
+  </div>
+
+  <div class="matrix-legend">
+    <span><i style="background:var(--accent)"></i>Employer（项目公司）主办</span>
+    <span><i style="background:var(--accent-3)"></i>EPC 承包商主办</span>
+    <span><i style="background:var(--accent-2)"></i>双方共同 / 接口</span>
+    <span><i style="background:var(--accent-4);color:#fff"></i>特殊监管机构</span>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:18%">分类</th>
+        <th style="width:28%">许可证 / 文件</th>
+        <th style="width:22%">主管机构</th>
+        <th style="width:12%">责任方</th>
+        <th>关键说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Environmental -->
+      <tr>
+        <td rowspan="6" style="background:rgba(26,93,58,0.08)"><b>环境</b></td>
+        <td>Environmental Authorisation (EA) — NEMA 107 / 1998</td>
+        <td>DFFE / 省环境厅</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>含 EIA 报告、EMPr；项目公司聘请 EAP（环境评估师）和 ECO（环境控制官）。</td>
+      </tr>
+      <tr>
+        <td>Amendment Reports & EMPr</td>
+        <td>DFFE</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>任何变更需走 Part 1 或 Part 2 修正程序。</td>
+      </tr>
+      <tr>
+        <td>Water Use License (WULA) / General Authorisation</td>
+        <td>DWS 水务部</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>National Water Act 36/1998 Section 21；取水、河流区域施工、污水处置。</td>
+      </tr>
+      <tr>
+        <td>Biodiversity Permits</td>
+        <td>DFFE 生物多样性处</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>National Forests Act 84/1998 + Biodiversity Act 10/2004；保护植物/动物。</td>
+      </tr>
+      <tr>
+        <td>Waste Act (59/2008)</td>
+        <td>DFFE</td>
+        <td><span class="pill green">Contractor</span></td>
+        <td>承包商需登记废物处置服务商，确保一般与危险废物填埋场持证。</td>
+      </tr>
+      <tr>
+        <td>Heritage Final Comment</td>
+        <td>SAHRA / 省遗产局</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>文化遗产评估，含考古、古生物、建筑。</td>
+      </tr>
+      <!-- Electrical -->
+      <tr>
+        <td rowspan="4" style="background:rgba(43,74,123,0.08)"><b>电气 & 并网</b></td>
+        <td>Generation License — Electricity Regulation Act 4/2006</td>
+        <td>NERSA</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>装机 ≥ 1 MW；法定 120 工作日审批；G-forms 年度提交，月度发电预测。</td>
+      </tr>
+      <tr>
+        <td>Generator Connection Application</td>
+        <td>Eskom</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>承包商负责所有技术文件、模型、测试、流程协调；双方设协调会。</td>
+      </tr>
+      <tr>
+        <td>Electrical Installation Regulations 2009 — CoC</td>
+        <td>劳动部 / 电气承包商委员会</td>
+        <td><span class="pill green">Contractor</span></td>
+        <td>SANS 10142-1/2、OHS Act、LPS（防雷）等；由 ECSA 注册工程师出具 Overarching CoC。</td>
+      </tr>
+      <tr>
+        <td>Auxiliary Supply Agreement</td>
+        <td>Eskom</td>
+        <td><span class="pill green">Contractor</span></td>
+        <td>施工期辅助/临时用电。</td>
+      </tr>
+      <!-- Civil -->
+      <tr>
+        <td rowspan="4" style="background:rgba(232,163,61,0.15)"><b>土建 & 市政</b></td>
+        <td>Building Permit</td>
+        <td>地方市政府</td>
+        <td><span class="pill green">Contractor</span></td>
+        <td>需与建筑图纸一起申请，含详细市政图。</td>
+      </tr>
+      <tr>
+        <td>Construction Work Permit (CWP)</td>
+        <td>就业与劳动部（DOL）</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>Employer 申请 → 交 PC 保管并于工地入口公示编号；覆盖 Construction Notification。</td>
+      </tr>
+      <tr>
+        <td>Municipal By-Law Confirmation</td>
+        <td>市/区政府</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>与当地市政规划符合性确认。</td>
+      </tr>
+      <tr>
+        <td>CoC Building / Plumbing / Sewage</td>
+        <td>地方市政府</td>
+        <td><span class="pill green">Contractor</span></td>
+        <td>建筑、给排水工程合规证书。</td>
+      </tr>
+      <!-- Aviation -->
+      <tr>
+        <td rowspan="2" style="background:rgba(11,15,20,0.06)"><b>航空</b></td>
+        <td>CAA Conditional Approval</td>
+        <td>南非民航局</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>风电项目必备；光伏视场址靠近机场/航线情况。</td>
+      </tr>
+      <tr>
+        <td>ATNS Approval</td>
+        <td>空中交通导航服务</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>雷达干扰评估、飞行标志/障碍物灯。</td>
+      </tr>
+      <!-- Land -->
+      <tr>
+        <td rowspan="4" style="background:rgba(200,55,45,0.06)"><b>土地 & 文件</b></td>
+        <td>Land Lease Agreements / Ownership</td>
+        <td>土地登记处</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>Schedule 7 环境文件一部分；风电需考虑叶片扫掠地役权。</td>
+      </tr>
+      <tr>
+        <td>Land Lease Agreement Registration</td>
+        <td>Deeds Office</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>长期租约 &gt; 10 年需登记。</td>
+      </tr>
+      <tr>
+        <td>Servitude Options Signed</td>
+        <td>Deeds Office</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>送出线路、道路、临时施工地役权。</td>
+      </tr>
+      <tr>
+        <td>Site Sensitivity GIS (kmz/shp)</td>
+        <td>由 EAP 出具</td>
+        <td><span class="pill red">Employer</span></td>
+        <td>敏感性图层，指导微观选址。</td>
+      </tr>
+      <!-- Contractor -->
+      <tr>
+        <td rowspan="5" style="background:rgba(109,98,86,0.08)"><b>承包商类</b></td>
+        <td>Import Permits / Transport Permits</td>
+        <td>海关 / 省交通</td>
+        <td><span class="pill green">Contractor</span></td>
+        <td>进口通关 + 超限运输（风电叶片/机舱）。</td>
+      </tr>
+      <tr>
+        <td>Temporary Site Permits near Power Lines</td>
+        <td>Eskom Lines</td>
+        <td><span class="pill green">Contractor</span></td>
+        <td>靠近带电线路的停工/临时通行许可。</td>
+      </tr>
+      <tr>
+        <td>Mining Permits for Excavation</td>
+        <td>DMRE</td>
+        <td><span class="pill green">Contractor</span></td>
+        <td>大规模开挖/取土场；含石料/沙石。</td>
+      </tr>
+      <tr>
+        <td>Hazardous Material Storage Permits</td>
+        <td>DFFE / 劳动部</td>
+        <td><span class="pill green">Contractor</span></td>
+        <td>爆炸物、易燃危险品。</td>
+      </tr>
+      <tr>
+        <td>OSH Act Permits</td>
+        <td>DOL</td>
+        <td><span class="pill green">Contractor</span></td>
+        <td>OHS Act 85/1993；含高处作业、机械使用。</td>
+      </tr>
+    </tbody>
+  </table>
+
+</section>
+
+<!-- ============ 05 CONTRACTS ============ -->
+<section class="panel" id="contracts">
+  <div class="section-head">
+    <div class="dot"></div>
+    <div>
+      <h2>六大合同体系（Bankability 闭环）</h2>
+      <div class="en">THE SIX-CONTRACT BANKABILITY LOOP</div>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="meta">收入 · REVENUE</div>
+      <h3>PPA · Power Purchase Agreement</h3>
+      <p><b>签约方：</b>项目公司（SPV）与 Offtaker（Eskom 或私营买方）。</p>
+      <p><b>核心：</b>电价（Tariff）、合同年限 15-20 年、Take-or-Pay、Eskom 付款保障机制。</p>
+      <p><b>银行视角：</b>"有没有钱" — 现金流是否稳定、可预测。</p>
+      <span class="tag red">INCOME</span><span class="tag">20Y</span>
+    </div>
+
+    <div class="card">
+      <div class="meta">政府 · GOVERNMENT BACKSTOP</div>
+      <h3>IA · Implementation Agreement</h3>
+      <p><b>签约方：</b>项目公司 vs 南非政府（能源部）。</p>
+      <p><b>核心：</b>政府担保 Eskom 付款 / 政策变化补偿（Change in Law）/ 终止补偿（Termination Payment）。</p>
+      <p><b>银行视角：</b>"钱安不安全" — Eskom 不够稳，必须政府兜底。</p>
+      <span class="tag blue">SOVEREIGN</span><span class="tag gold">80% COVER</span>
+    </div>
+
+    <div class="card">
+      <div class="meta">银行救济 · LENDER STEP-IN</div>
+      <h3>DA · Direct Agreement</h3>
+      <p><b>签约方：</b>贷款人 / 项目公司 / 关键合同方（Eskom、EPC）。</p>
+      <p><b>核心：</b>Step-in Rights、Cure Period、替换 EPC 或运营方。</p>
+      <p><b>银行视角：</b>"出问题怎么办" — 项目出问题时银行能接管。</p>
+      <span class="tag">STEP-IN</span>
+    </div>
+
+    <div class="card">
+      <div class="meta">建设 · CONSTRUCTION</div>
+      <h3>EPC Contract</h3>
+      <p><b>签约方：</b>项目公司（SPV）vs EPC 承包商。</p>
+      <p><b>核心：</b>固定总价（Lump Sum）/ 固定工期 / LDs / 性能保证（PR、出力）。</p>
+      <p><b>银行视角：</b>"能不能按时按价建成" — 超预算 + 延误 = 现金流崩。</p>
+      <span class="tag red">EPC</span><span class="tag">FIDIC</span>
+    </div>
+
+    <div class="card">
+      <div class="meta">股东 · EQUITY</div>
+      <h3>Equity Agreement（股东协议）</h3>
+      <p><b>解决：</b>谁出钱、谁控制、怎么分钱、出问题怎么办。</p>
+      <p><b>南非特殊性：</b>BEE 股东比例；社区信托 5-10%；Lock-up 期；政府审查结构。</p>
+      <p><b>银行视角：</b>"股东靠不靠谱" — 能否按时注资。</p>
+      <span class="tag green">BEE</span><span class="tag">LOCK-UP</span>
+    </div>
+
+    <div class="card">
+      <div class="meta">股东职责分工 · OPERATIONS</div>
+      <h3>SHIM · Shareholders' Interface Management</h3>
+      <p><b>区别于 Equity：</b>Equity 管"钱怎么分"，SHIM 管"怎么一起做项目"。</p>
+      <p><b>适用：</b>国际开发商 + 本地 BEE 股东 + 技术方/EPC 关联方的多股东项目。</p>
+      <p><b>阶段：</b>开发/投标阶段；操作层协议。</p>
+      <span class="tag gold">BID STAGE</span>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Fraunces',serif;font-size:22px;margin:28px 0 10px">Eskom 电网三合约（CRA · DRA · ERA）</h3>
+  <table class="data-table">
+    <thead>
+      <tr><th>合同</th><th>全称</th><th>本质</th><th>对 EPC 的影响</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="code">CRA</td>
+        <td>Connection & Use of System Agreement</td>
+        <td>物理接入条件 + 电网使用规则（接入点、电压等级、容量、Grid Code、电网使用费）</td>
+        <td>决定无功范围、电压控制能力 → <b>直接影响设备选型</b>（STATCOM/SVG）</td>
+      </tr>
+      <tr>
+        <td class="code">DRA</td>
+        <td>Dispatch Rules Agreement</td>
+        <td>调度规则（谁发指令、限发规则、紧急控制）</td>
+        <td>PPC（Power Plant Controller）必须满足调度响应与限发控制，后期调试关键</td>
+      </tr>
+      <tr>
+        <td class="code">ERA</td>
+        <td>Energy Reconciliation Agreement</td>
+        <td>电量计量、核对、结算（Metering、偏差、结算周期）</td>
+        <td>影响性能测试与收益考核 — 计量误差 = 收入风险</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>融资闭环一句话总结</strong>
+    股东出钱（Equity）+ 银行放贷（Financing）+ 稳定收入（PPA）+ 政府兜底（IA）+ 银行可接管（DA）+ 有人负责建（EPC）= 才能实现 <b>FC</b>。任何一个环节崩溃，整个项目就不能融资关闭。
+  </div>
+
+</section>
+
+<!-- ============ 06 REIPPPP ============ -->
+<section class="panel" id="reippp">
+  <div class="section-head">
+    <div class="dot"></div>
+    <div>
+      <h2>REIPPPP 投标要点（BW7 基准）</h2>
+      <div class="en">RENEWABLE ENERGY INDEPENDENT POWER PRODUCER PROCUREMENT PROGRAMME</div>
+    </div>
+  </div>
+
+  <p style="margin-bottom:20px">BW7 于 2023 年 12 月 14 日发布，总装机 5,000 MW（1,800 MW 光伏 + 3,200 MW 风电），于 2024 年 8 月 15 日收标，2024 年 Q4 宣布 8 个光伏优选投标人共 1,760 MW。</p>
+
+  <h3 style="font-family:'Fraunces',serif;font-size:22px;margin:14px 0 10px">投标关键资料清单</h3>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:5%">#</th>
+        <th style="width:28%">资料类别</th>
+        <th>必要内容与评审要点</th>
+        <th style="width:15%">关键期限</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td><b>Bid Bond 投标保函</b></td>
+        <td>按装机容量计算（历次约 R100k / MW 数量级），需投标前落实。</td>
+        <td>投标截止前</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td><b>SPV 公司结构 + 股东协议</b></td>
+        <td>BEE 股东（≥ 30-40%）、社区信托（5-10%）、项目公司治理结构、BBBEE Certificate。</td>
+        <td>投标递交时</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td><b>土地权属证明</b></td>
+        <td>所有权证/租约（长期）、地役权意向书、地权 Register 登记状态。</td>
+        <td>投标递交时</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td><b>Environmental Authorisation</b></td>
+        <td>EA 已颁发（无上诉或上诉已结）+ EIA 报告 + EMPr；含上诉期结束证明。</td>
+        <td>已取得</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td><b>Eskom Budget Quote 接受证明</b></td>
+        <td>BQ 已接受、Post Guarantee 已缴纳、容量预留生效。</td>
+        <td>投标递交前</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td><b>NERSA Generation License 申请证明</b></td>
+        <td>至少已受理（申请回执）；BW7 已要求附 NERSA Application Proof。</td>
+        <td>投标递交前</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td><b>Grid Connection Study Report</b></td>
+        <td>PSSE / DigSILENT 模型，潮流/短路/稳定/动态仿真。</td>
+        <td>已完成</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td><b>资源数据</b></td>
+        <td>风电：现场 Met Mast ≥ 1 年 + 卫星；光伏：1 年卫星 + 现场短期（加分）。</td>
+        <td>已采集 ≥ 12 月</td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td><b>Technical Design Basis</b></td>
+        <td>技术方案、设备清单、P50/P90 发电量、PR、场用电。</td>
+        <td>投标递交时</td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td><b>EPC Term Sheet / EPC Contract</b></td>
+        <td>固定总价、工期、性能保证、承包商 CIDB 等级（通常 CIDB 8-9）。</td>
+        <td>投标递交前</td>
+      </tr>
+      <tr>
+        <td>11</td>
+        <td><b>O&M Term Sheet</b></td>
+        <td>LTSA 条款、性能保证、可用率承诺。</td>
+        <td>投标递交前</td>
+      </tr>
+      <tr>
+        <td>12</td>
+        <td><b>Financial Model</b></td>
+        <td>20 年 Bankable Model：DSCR ≥ 1.20-1.30、Debt:Equity ≈ 70:30 或 75:25、IRR、LCOE。</td>
+        <td>投标递交时</td>
+      </tr>
+      <tr>
+        <td>13</td>
+        <td><b>Lender Support Letter</b></td>
+        <td>主贷行/开发金融机构（DBSA、IDC、Standard Bank、RMB 等）意向书。</td>
+        <td>投标递交前</td>
+      </tr>
+      <tr>
+        <td>14</td>
+        <td><b>Local Content Plan</b></td>
+        <td>本地采购目标（BW7 承诺 ≈ 38%）、ED 义务、Job Years 承诺。</td>
+        <td>投标递交时</td>
+      </tr>
+      <tr>
+        <td>15</td>
+        <td><b>Economic Development Plan</b></td>
+        <td>ED 指标：黑人所有制、技能发展、企业发展、社会经济发展、管理控制。</td>
+        <td>投标递交时</td>
+      </tr>
+      <tr>
+        <td>16</td>
+        <td><b>Insurance Letters</b></td>
+        <td>CAR / EAR、延迟开工险、业务中断险意向。</td>
+        <td>投标递交前</td>
+      </tr>
+      <tr>
+        <td>17</td>
+        <td><b>CAA / ATNS / SAHRA / WULA</b></td>
+        <td>关联许可已申请或已颁发。</td>
+        <td>投标递交时</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-family:'Fraunces',serif;font-size:22px;margin:28px 0 10px">评分框架（70/30 原则）</h3>
+  <div class="grid grid-2">
+    <div class="card" style="background:var(--ink);color:var(--paper);border-color:var(--ink)">
+      <div class="meta" style="color:var(--accent-2)">PRICE · 70%</div>
+      <h3 style="color:var(--paper)">电价评分</h3>
+      <p style="color:var(--paper)">Bid Tariff（c/kWh，以特定基准月美元/兰特指数化）。BW7 光伏平均接近 R0.50/kWh，风电略高。</p>
+    </div>
+    <div class="card" style="background:var(--accent-2);border-color:var(--ink)">
+      <div class="meta">ED · 30%</div>
+      <h3>经济发展评分</h3>
+      <p>黑人所有制（Ownership）、本地含量、技能/企业/社区发展、管理控制、BEE Procurement；门槛值 + 目标值双轨。</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>BW7 新范式：First Ready, First Served</strong>
+    从 BW6 的电网抢配失败吸取教训，BW7 要求投标项目在开标前已达 <b>高开发成熟度</b>——CEL/BQ、环评批复、NERSA 申请、土地锁定都需在手。主权债务覆盖降至 80%，平均价同比上涨（风险溢价）。
+  </div>
+
+</section>
+
+<!-- ============ 07 ASSESSMENT TOOL ============ -->
+<section class="panel" id="assess">
+  <div class="section-head">
+    <div class="dot"></div>
+    <div>
+      <h2>★ 上游项目成熟度量化评审工具</h2>
+      <div class="en">UPSTREAM MATURITY SCORING ENGINE</div>
+    </div>
+  </div>
+
+  <div class="project-info">
+    <h3>Project Identification · 项目基础信息</h3>
+    <div class="info-grid">
+      <label>项目名称 / Project Name<input id="pn-name" type="text" placeholder="e.g. Virginia Solar PV"></label>
+      <label>技术路线 / Technology
+        <select id="pn-tech"><option>Solar PV</option><option>Onshore Wind</option><option>BESS</option><option>CSP</option><option>Hydro &lt; 40MW</option></select>
+      </label>
+      <label>装机容量 / Capacity (MW)<input id="pn-mw" type="number" placeholder="100"></label>
+      <label>拟投资额 / CAPEX (R million)<input id="pn-capex" type="number" placeholder="1500"></label>
+      <label>目标 Bid Window<input id="pn-bw" type="text" placeholder="REIPPPP BW8 / Private Wheeling"></label>
+      <label>场址省份 / Province
+        <select id="pn-prov"><option>Northern Cape</option><option>Western Cape</option><option>Eastern Cape</option><option>Free State</option><option>North West</option><option>Mpumalanga</option><option>Limpopo</option><option>KZN</option><option>Gauteng</option></select>
+      </label>
+      <label>评审人 / Reviewer<input id="pn-reviewer" type="text" placeholder="张三 · 南非代表处"></label>
+      <label>评审日期 / Date<input id="pn-date" type="date"></label>
+    </div>
+  </div>
+
+  <div class="tool-grid">
+    <div id="categories-container">
+      <!-- Categories will be rendered by JS -->
+    </div>
+
+    <aside class="sidebar">
+      <div class="score-panel">
+        <h3>Live Score · 实时评分</h3>
+        <div class="total-score">
+          <div class="num" id="total-score">0.0</div>
+          <div class="out">OUT OF 100 · WEIGHTED</div>
+          <div class="rating" id="rating-tag">NOT STARTED</div>
+        </div>
+        <div id="category-scores"></div>
+      </div>
+
+      <div class="gate-status">
+        <h3>Go / No-Go Gate 状态</h3>
+        <div id="gate-list"></div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn dark" onclick="exportJSON()">💾 导出 JSON</button>
+        <button class="btn gold" onclick="generateReport()">📄 生成评审意见</button>
+        <button class="btn green" onclick="window.print()">🖨️ 打印 PDF</button>
+        <button class="btn" onclick="resetAll()" style="background:var(--mute)">↺ 重置</button>
+      </div>
+    </aside>
+  </div>
+
+  <div id="report-output" style="margin-top:24px"></div>
+</section>
+
+<!-- ============ 08 GOVERNANCE ============ -->
+<section class="panel" id="governance">
+  <div class="section-head">
+    <div class="dot"></div>
+    <div>
+      <h2>内部评审机制建议</h2>
+      <div class="en">INTERNAL PROJECT REVIEW GOVERNANCE</div>
+    </div>
+  </div>
+
+  <p style="margin-bottom:20px">建议建立与 Eskom PLCM 四阶段相对应的 <b>四级内部评审门</b>（Stage Gate Review），形成"闭环 + 量化"的项目筛选与推进机制。</p>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="meta">GATE 1 · PRE-PROJECT</div>
+      <h3>初步立项评审 G1</h3>
+      <p><b>触发时机：</b>发现机会 2 周内 / CEL 申请前</p>
+      <p><b>上会材料：</b>机会简报（1-pager）+ 初步技术经济分析 + 本工具 G1 评分（≥ 55 分放行）</p>
+      <p><b>决策层级：</b>代表处总经理 + 总部区域市场部</p>
+      <p><b>输出：</b>立项批复 → 开发预算（Dev Budget 1000 系列）</p>
+      <span class="tag">55/100</span><span class="tag gold">1 WEEK</span>
+    </div>
+
+    <div class="card">
+      <div class="meta">GATE 2 · CONCEPT</div>
+      <h3>概念可行性评审 G2</h3>
+      <p><b>触发时机：</b>CEL 签发 + ICGAR 提交前</p>
+      <p><b>上会材料：</b>可研 + 环评启动 + 资源数据 + 初步 Bankable Model + G2 评分（≥ 65）</p>
+      <p><b>决策层级：</b>公司投资决策委员会（IDC）</p>
+      <p><b>输出：</b>批准 ICGAR 阶段投入 + BQ 保函授权</p>
+      <span class="tag">65/100</span><span class="tag gold">CRA-READY</span>
+    </div>
+
+    <div class="card">
+      <div class="meta">GATE 3 · DEFINITION</div>
+      <h3>投标/FC 就绪评审 G3</h3>
+      <p><b>触发时机：</b>BW 投标前 30 天 / 私营项目 FC 前 60 天</p>
+      <p><b>上会材料：</b>完整投标包 + Final Bankable Model + 全部许可文件 + EPC/O&M Term Sheet + G3 评分（≥ 75）</p>
+      <p><b>决策层级：</b>集团投资委员会</p>
+      <p><b>输出：</b>投标授权 / 投资最终批复（FID）</p>
+      <span class="tag red">75/100</span><span class="tag gold">DRA-READY</span>
+    </div>
+
+    <div class="card">
+      <div class="meta">GATE 4 · FC / EXECUTION</div>
+      <h3>FC/开工评审 G4</h3>
+      <p><b>触发时机：</b>所有 CPs 预满足 + NTP 前</p>
+      <p><b>上会材料：</b>CP 清单 100% 落实证明 + 融资文件签署版 + G4 评分（≥ 85）</p>
+      <p><b>决策层级：</b>集团投委会 + 法务总监 + CFO</p>
+      <p><b>输出：</b>Financial Close 授权 + Draw-down 启动</p>
+      <span class="tag red">85/100</span><span class="tag gold">FC AUTHORIZED</span>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Fraunces',serif;font-size:22px;margin:30px 0 10px">六维评审委员会建议构成</h3>
+  <table class="data-table">
+    <thead>
+      <tr><th>维度</th><th>委员角色</th><th>核心审视点</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>商务 Commercial</td><td>区域市场总监 / BD 总监</td><td>PPA、IA、买方信用、电价竞争力</td></tr>
+      <tr><td>技术 Technical</td><td>总工 / 技术中心</td><td>方案、资源数据、ICGAR 合规、EPC 边界</td></tr>
+      <tr><td>财务 Financial</td><td>CFO / 投资部</td><td>DSCR、IRR、LCOE、债务结构、汇率风险</td></tr>
+      <tr><td>法律合规 Legal</td><td>法务总监 + 南非本地律所</td><td>许可清单、股权结构、BEE、争议解决（AFSA）</td></tr>
+      <tr><td>风险 Risk</td><td>风控总监 / 保险经纪</td><td>政治风险、Offtake 风险、建设风险、汇率、延期</td></tr>
+      <tr><td>HSE 与社区</td><td>HSE 总监 + Community Liaison</td><td>环评/EMPr、社区信托、本地化</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>量化评审核心原则</strong>
+    ① 每个维度必须有"硬证据"（文件、数据、回执编号），否则得 0 分；
+    ② 任何一个维度 &lt; 40 分，整体评分否决（One-Veto Rule）；
+    ③ NERSA、EA、Land、BQ 四项为 <b>Gate 必要条件</b>（Kill Criteria），未达到直接终止推进；
+    ④ G3 评审结果写入正式投标授权决议，追溯责任。
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  <div>
+    <div class="brand">PowerChina · Sinohydro South Africa Representative Office</div>
+    <div>IPP Upstream Maturity Assessment Framework · v1.0 · 2026</div>
+  </div>
+  <div>
+    <div>数据来源：项目知识库 + Eskom GCCA 2025 + NERSA + DMRE IPP Office + REIPPPP BW7 RFP</div>
+    <div>仅供内部评审使用 · FOR INTERNAL REVIEW ONLY</div>
+  </div>
+</footer>
+
+<script>
+// ============ DATE ============
+document.getElementById('today-date').textContent = new Date().toISOString().slice(0,10);
+document.getElementById('pn-date').valueAsDate = new Date();
+
+// ============ TABS ============
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.tab).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+// ============ CATEGORIES & CRITERIA DATA ============
+const CATEGORIES = [
+  {
+    id:'land', name:'场址与土地', en:'Land & Site', weight:12, color:'#1a5d3a',
+    gate:['Land Lease / Title signed'],
+    criteria:[
+      {id:'land-1', name:'土地所有权 / 长期租约', en:'Land Title / Lease Agreement',
+       desc:'签署的土地租约（≥ 25 年）或所有权证明；已在 Deeds Office 登记。',
+       refs:['Schedule 7','Deeds Office']},
+      {id:'land-2', name:'地役权落实', en:'Servitude Options',
+       desc:'送出线路、进出场道路、临时施工用地的地役权已签意向/正式协议。',
+       refs:['Servitude']},
+      {id:'land-3', name:'微观选址与场址敏感性', en:'Site Sensitivity & Layout',
+       desc:'GIS 敏感性图层（kmz/shp）已由 EAP 出具；布置方案规避敏感区。',
+       refs:['GIS','EAP']},
+      {id:'land-4', name:'土地分割同意', en:'Subdivision of Land Act Consent',
+       desc:'如项目场址需土地分割，已向 DRDLR 递交申请。',
+       refs:['Subdiv Act']},
+    ],
+  },
+  {
+    id:'resource', name:'资源与技术方案', en:'Resource & Technical', weight:13, color:'#2b4a7b',
+    gate:['≥12 months resource data'],
+    criteria:[
+      {id:'res-1', name:'资源数据时长', en:'Resource Data Duration',
+       desc:'风电：现场风塔 ≥ 12 月 + 长时间卫星比对；光伏：≥ 12 月卫星辐照 + 现场短期。',
+       refs:['Met Mast','Solcast/Meteonorm']},
+      {id:'res-2', name:'P50/P90 发电量预测', en:'Energy Yield Assessment',
+       desc:'由独立第三方（如 DNV、UL、WindLAB、K2 Management）出具 YA 报告。',
+       refs:['Independent YA']},
+      {id:'res-3', name:'技术方案与设备选型', en:'Technical Design Basis',
+       desc:'组件/风机/逆变器选型已明确，供应商 Tier 1；储能配置（如需要）已定义。',
+       refs:['Tier 1','BESS']},
+      {id:'res-4', name:'场用电与 PR 预测', en:'Auxiliary & PR',
+       desc:'性能比 PR 预测合理（PV: 80-85%）、场用电率合理（&lt; 1.5%）。',
+       refs:['PR','Aux']},
+    ],
+  },
+  {
+    id:'grid', name:'电网接入 (GAU-PLCM)', en:'Grid Access', weight:18, color:'#c8372d',
+    gate:['BQ Accepted','ICGAR Letter Issued'],
+    criteria:[
+      {id:'grid-1', name:'GAU Application 与 CEL', en:'CEL Status',
+       desc:'CEL 签发、费用支付、在有效期 12 个月内。',
+       refs:['CEL','Eskom']},
+      {id:'grid-2', name:'Grid Connection Study', en:'Grid Study Report',
+       desc:'PSSE/DigSILENT 完成潮流、短路、稳定、动态研究。',
+       refs:['PSSE','DigSILENT']},
+      {id:'grid-3', name:'ICGAR Assessment', en:'ICGAR Letter',
+       desc:'ICGAR Assessment Letter 已签发；Post ICGAR Guarantee 已缴纳。',
+       refs:['ICGAR','Guarantee']},
+      {id:'grid-4', name:'BQ 接受与容量锁定', en:'BQ Acceptance',
+       desc:'BQ 在有效期 120 天内接受；费用 + Guarantee 已支付；容量正式锁定。',
+       refs:['BQ','120 days']},
+      {id:'grid-5', name:'TEF 技术评审', en:'TEF Approval',
+       desc:'Technical Evaluation Forum 已批准或附条件批准。',
+       refs:['TEF']},
+      {id:'grid-6', name:'CRA 签署', en:'Connection Agreement',
+       desc:'Connection & Use of System Agreement 已签署。',
+       refs:['CRA','CUOSA']},
+    ],
+  },
+  {
+    id:'env', name:'环境与社会', en:'Environment & Social', weight:12, color:'#1a5d3a',
+    gate:['EA Granted, No Appeals'],
+    criteria:[
+      {id:'env-1', name:'环境批复（EA）', en:'Environmental Authorisation',
+       desc:'DFFE 环境批复已颁发；上诉期（30 工作日）已结束且无有效上诉。',
+       refs:['EA','NEMA 107/1998']},
+      {id:'env-2', name:'EIA 报告与 EMPr', en:'EIA Report & EMPr',
+       desc:'最终 EIA 报告/BAR + EMPr 已获批；ECO 已指定。',
+       refs:['EAP','ECO']},
+      {id:'env-3', name:'水务许可（WULA/GA）', en:'Water Use',
+       desc:'WULA 已申请或已批；如仅 General Authorisation 范围内，已备案。',
+       refs:['DWS','Section 21']},
+      {id:'env-4', name:'文化遗产与生物多样性', en:'Heritage & Biodiversity',
+       desc:'SAHRA Final Comment 已取得；Biodiversity Permits 已申请。',
+       refs:['SAHRA','Biodiversity']},
+      {id:'env-5', name:'社区参与与接受度', en:'Community Engagement',
+       desc:'公众参与已完成；社区信托架构已设计（≈ 5-10% 股权）。',
+       refs:['Community Trust']},
+    ],
+  },
+  {
+    id:'perm', name:'其他许可与合规', en:'Permits & Compliance', weight:10, color:'#e8a33d',
+    gate:['NERSA Application Receipt'],
+    criteria:[
+      {id:'perm-1', name:'NERSA Generation License', en:'NERSA License',
+       desc:'装机 ≥ 1 MW：已受理申请（回执）；最好已颁证（法定 120 工作日）。',
+       refs:['NERSA','ERA 4/2006']},
+      {id:'perm-2', name:'CAA / ATNS', en:'Aviation Approval',
+       desc:'南非民航局条件批复 + ATNS 批复（风电必备）。',
+       refs:['CAA','ATNS']},
+      {id:'perm-3', name:'Municipal By-Law / Building', en:'Municipal Compliance',
+       desc:'市政规划合规确认 + 建筑许可（EPC 阶段）。',
+       refs:['Local Municipality']},
+      {id:'perm-4', name:'B-BBEE / 本地化合规', en:'B-BBEE & Local Content',
+       desc:'BBBEE Certificate（SPV 目标 Level ≤ 2）；本地含量计划 ≥ 35-40%。',
+       refs:['BBBEE','DTIC']},
+    ],
+  },
+  {
+    id:'commercial', name:'商务与合同', en:'Commercial & Contracts', weight:12, color:'#c8372d',
+    gate:['PPA Term Sheet','EPC Term Sheet'],
+    criteria:[
+      {id:'com-1', name:'PPA / Offtake', en:'Power Purchase Agreement',
+       desc:'REIPPPP 下标准 PPA 模板；私营模式下：Term Sheet 已签 + 买方信用已评估。',
+       refs:['PPA','Offtaker']},
+      {id:'com-2', name:'IA 政府担保', en:'Implementation Agreement',
+       desc:'REIPPPP：标准 IA；私营：等效风险缓释机制（主权债务 80% / 保险）。',
+       refs:['IA','DMRE']},
+      {id:'com-3', name:'EPC Term Sheet', en:'EPC Contract',
+       desc:'固定总价、性能保证（PR 保证、LDs）、CIDB 9 级承包商。',
+       refs:['FIDIC','CIDB-9']},
+      {id:'com-4', name:'O&M Term Sheet', en:'Operations & Maintenance',
+       desc:'LTSA 已签 Term Sheet；可用率 ≥ 97%、PR 保证。',
+       refs:['LTSA','O&M']},
+      {id:'com-5', name:'DA 直接协议与合同协调', en:'Direct Agreement Readiness',
+       desc:'DA 草案已由贷款人审阅；Step-in 条款、Cure Period 已定义。',
+       refs:['DA','Step-in']},
+    ],
+  },
+  {
+    id:'finance', name:'融资与财务模型', en:'Financing & Modeling', weight:10, color:'#2b4a7b',
+    gate:['Lender Support Letter','DSCR ≥ 1.20'],
+    criteria:[
+      {id:'fin-1', name:'Bankable Financial Model', en:'20-Year Financial Model',
+       desc:'20 年现金流、DSCR ≥ 1.20-1.30、IRR 可接受、LCOE 有竞争力。',
+       refs:['DSCR','LCOE']},
+      {id:'fin-2', name:'Budget Code 完整性', en:'Budget Structure',
+       desc:'1000 Dev / 2000 EPC / 3000 Owner / 4000 Fin / 5000 Contingency 编码完整。',
+       refs:['WBS','BoQ']},
+      {id:'fin-3', name:'贷款行意向书', en:'Lender Support',
+       desc:'至少 1 家主贷行（DBSA/IDC/Standard/RMB/Nedbank/ABSA）发出支持函。',
+       refs:['Lender','DFI']},
+      {id:'fin-4', name:'股权承诺与股东协议', en:'Equity Commitment',
+       desc:'Equity Agreement 已签初稿；每位股东的出资承诺及时间表。',
+       refs:['Equity','Shareholders']},
+    ],
+  },
+  {
+    id:'risk', name:'风险与治理', en:'Risk & Governance', weight:8, color:'#e8a33d',
+    gate:['Risk Register in place'],
+    criteria:[
+      {id:'risk-1', name:'SHIM 股东接口管理', en:'Shareholder Interface Mgmt',
+       desc:'多股东项目：SHIM 协议已签（职责分工、决策机制）。',
+       refs:['SHIM']},
+      {id:'risk-2', name:'风险登记册', en:'Project Risk Register',
+       desc:'含政治、监管、Offtake、建设、汇率、延期、资源风险；评级+缓释措施。',
+       refs:['Risk Register']},
+      {id:'risk-3', name:'保险架构', en:'Insurance Structure',
+       desc:'CAR/EAR、ALOP、BI、Cyber、D&O；保险经纪已选定。',
+       refs:['CAR','ALOP']},
+      {id:'risk-4', name:'争议解决条款', en:'Dispute Resolution',
+       desc:'AFSA 仲裁条款；本地法院管辖/ICC 备选方案。',
+       refs:['AFSA','Arbitration']},
+    ],
+  },
+  {
+    id:'team', name:'团队与执行能力', en:'Team & Execution', weight:5, color:'#6b6256',
+    gate:[],
+    criteria:[
+      {id:'tm-1', name:'开发团队经验', en:'Development Team',
+       desc:'核心团队南非 IPP 经验；法律 + 技术 + 商务 + 环评 外部顾问齐全。',
+       refs:['Track Record']},
+      {id:'tm-2', name:'EPC 在南非资质', en:'EPC Local Credentials',
+       desc:'CIDB 9 级 + 本地代表处 + 过往南非项目业绩。',
+       refs:['CIDB','Sinohydro SA']},
+      {id:'tm-3', name:'本地 BEE / 社区合作方', en:'Local Partners',
+       desc:'BEE 股东已锁定；社区合作关系已建立。',
+       refs:['BEE Partner']},
+    ],
+  },
+];
+
+// Total weight
+const TOTAL_W = CATEGORIES.reduce((s,c)=>s+c.weight, 0);
+
+const SCORE_LABELS = {
+  0: '缺失',
+  1: '不足',
+  2: '一般',
+  3: '良好',
+  4: '完备',
+};
+const SCORE_DESC = {
+  0: '未启动 / 缺失',
+  1: '刚启动 / 意向',
+  2: '部分完成 / 草案',
+  3: '基本完成 / 已批',
+  4: '完整 / 已锁定',
+};
+
+// State
+const state = {};
+CATEGORIES.forEach(cat => {
+  cat.criteria.forEach(c => { state[c.id] = {score:null, note:''}; });
+});
+
+// ============ RENDER CATEGORIES ============
+function renderCategories(){
+  const container = document.getElementById('categories-container');
+  container.innerHTML = '';
+  CATEGORIES.forEach((cat, idx) => {
+    const block = document.createElement('div');
+    block.className = 'category-block';
+    block.innerHTML = `
+      <div class="cat-head" onclick="toggleCat('${cat.id}')">
+        <div class="left">
+          <div class="num">${String(idx+1).padStart(2,'0')}</div>
+          <div>
+            <h3>${cat.name} <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-2);font-weight:400;letter-spacing:0.1em">· ${cat.en}</span></h3>
+            <div class="weight">Weight ${cat.weight}% · ${cat.criteria.length} criteria</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="score-pill" id="cat-pill-${cat.id}">— / ${cat.criteria.length*4}</div>
+          <div class="chevron">▼</div>
+        </div>
+      </div>
+      <div class="cat-body" id="cat-body-${cat.id}">
+        ${cat.criteria.map(c => `
+          <div class="criterion">
+            <div class="crit-info">
+              <div class="name">${c.name} <span class="en">· ${c.en}</span></div>
+              <div class="desc">${c.desc}</div>
+              <div class="refs">${c.refs.map(r=>`<span>${r}</span>`).join('')}</div>
+            </div>
+            <div>
+              <div class="score-radio" role="radiogroup" aria-label="${c.name}">
+                ${[0,1,2,3,4].map(n => `
+                  <input type="radio" name="${c.id}" id="${c.id}-${n}" value="${n}" onchange="updateScore('${c.id}', ${n})">
+                  <label for="${c.id}-${n}" title="${SCORE_DESC[n]}">${n}<br><span style="font-size:9px;font-weight:500">${SCORE_LABELS[n]}</span></label>
+                `).join('')}
+              </div>
+              <div class="score-note">
+                <textarea placeholder="证据 / 备注（文件编号、日期、负责人）..." onchange="updateNote('${c.id}', this.value)"></textarea>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(block);
+  });
+  renderSidebar();
+}
+
+function toggleCat(id){
+  const body = document.getElementById('cat-body-'+id);
+  const head = body.previousElementSibling;
+  body.classList.toggle('collapsed');
+  head.classList.toggle('collapsed');
+}
+
+function updateScore(cid, val){
+  state[cid].score = val;
+  renderSidebar();
+}
+function updateNote(cid, val){
+  state[cid].note = val;
+}
+
+// ============ RENDER SIDEBAR (live scoring) ============
+function renderSidebar(){
+  let totalWeighted = 0;
+  let totalWeightUsed = 0;
+  const catRows = [];
+
+  CATEGORIES.forEach(cat => {
+    let sum = 0, max = cat.criteria.length * 4, filled = 0;
+    cat.criteria.forEach(c => {
+      if(state[c.id].score !== null){
+        sum += state[c.id].score;
+        filled++;
+      }
+    });
+    const catPct = max ? (sum/max)*100 : 0;
+    const weightedContrib = (catPct/100)*cat.weight;
+    totalWeighted += weightedContrib;
+    if(filled === cat.criteria.length) totalWeightUsed += cat.weight;
+
+    // update category pill
+    document.getElementById('cat-pill-'+cat.id).textContent = `${sum} / ${max}`;
+
+    catRows.push(`
+      <div class="cat-score-row">
+        <div class="name">${cat.name} <span style="color:rgba(255,255,255,0.4);font-size:10px">${cat.weight}%</span></div>
+        <div class="bar-wrap"><div class="bar" style="width:${catPct}%;background:${cat.color}"></div></div>
+        <div class="val">${catPct.toFixed(0)}%</div>
+      </div>
+    `);
+  });
+
+  document.getElementById('category-scores').innerHTML = catRows.join('');
+
+  const totalNum = document.getElementById('total-score');
+  totalNum.textContent = totalWeighted.toFixed(1);
+
+  // Rating
+  const rating = document.getElementById('rating-tag');
+  let label='', bg='';
+  if(totalWeighted >= 85){ label='G4 · FC READY'; bg='#1a5d3a'; }
+  else if(totalWeighted >= 75){ label='G3 · BID READY'; bg='#7a9b3a'; }
+  else if(totalWeighted >= 65){ label='G2 · CONCEPT OK'; bg='#e8a33d'; }
+  else if(totalWeighted >= 55){ label='G1 · INITIATED'; bg='#c8372d'; }
+  else if(totalWeighted > 0){ label='EARLY STAGE'; bg='#8b2620'; }
+  else { label='NOT STARTED'; bg='#6b6256'; }
+  rating.textContent = label;
+  rating.style.background = bg;
+  rating.style.color = '#fff';
+
+  // Gate status
+  renderGateStatus();
+}
+
+function renderGateStatus(){
+  const gates = [
+    {id:'land-1', label:'Land Lease Signed'},
+    {id:'env-1', label:'Environmental Authorisation'},
+    {id:'grid-1', label:'CEL Issued & Valid'},
+    {id:'grid-3', label:'ICGAR Letter'},
+    {id:'grid-4', label:'BQ Accepted + Guarantee'},
+    {id:'perm-1', label:'NERSA Application'},
+    {id:'res-1', label:'≥12 Months Resource Data'},
+    {id:'com-1', label:'PPA / Offtake Term Sheet'},
+    {id:'com-3', label:'EPC Term Sheet'},
+    {id:'fin-3', label:'Lender Support Letter'},
+  ];
+  const html = gates.map(g => {
+    const s = state[g.id].score;
+    let lightClass = 'gray';
+    if(s === null) lightClass = 'gray';
+    else if(s >= 3) lightClass = 'green';
+    else if(s >= 2) lightClass = 'yellow';
+    else lightClass = 'red';
+    return `
+      <div class="gate-row">
+        <span>${g.label}</span>
+        <span class="light ${lightClass}"></span>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('gate-list').innerHTML = html;
+}
+
+// ============ EXPORT / REPORT ============
+function exportJSON(){
+  const data = {
+    project: {
+      name: document.getElementById('pn-name').value,
+      tech: document.getElementById('pn-tech').value,
+      capacityMW: document.getElementById('pn-mw').value,
+      capexRm: document.getElementById('pn-capex').value,
+      bidWindow: document.getElementById('pn-bw').value,
+      province: document.getElementById('pn-prov').value,
+      reviewer: document.getElementById('pn-reviewer').value,
+      date: document.getElementById('pn-date').value,
+    },
+    scores: state,
+    totalScore: parseFloat(document.getElementById('total-score').textContent),
+    rating: document.getElementById('rating-tag').textContent,
+    exportedAt: new Date().toISOString(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `IPP_Maturity_${(data.project.name||'project').replace(/\s+/g,'_')}_${data.project.date}.json`;
+  a.click();
+}
+
+function generateReport(){
+  const out = document.getElementById('report-output');
+  out.classList.add('show');
+
+  const pname = document.getElementById('pn-name').value || '（未命名项目）';
+  const tech = document.getElementById('pn-tech').value;
+  const mw = document.getElementById('pn-mw').value || '—';
+  const total = parseFloat(document.getElementById('total-score').textContent);
+  const rating = document.getElementById('rating-tag').textContent;
+
+  // Collect recommendations
+  const strengths = [];
+  const weakTop = [];
+  const killers = [];
+  CATEGORIES.forEach(cat => {
+    let sum=0, max=cat.criteria.length*4;
+    cat.criteria.forEach(c => { if(state[c.id].score !== null) sum+=state[c.id].score; });
+    const pct = max? sum/max*100 : 0;
+    if(pct >= 75) strengths.push(`${cat.name} (${pct.toFixed(0)}%)`);
+    if(pct < 50) weakTop.push({name:cat.name, pct, gate:cat.gate});
+    cat.criteria.forEach(c => {
+      if((state[c.id].score ?? 0) <= 1 && ['env-1','grid-4','perm-1','res-1','land-1'].includes(c.id)){
+        killers.push(c.name);
+      }
+    });
+  });
+
+  let recBlock = '';
+  if(total >= 85) recBlock = '<div class="rec"><b>建议：</b>项目已达 G4 / FC READY 门槛。建议提交集团投委会进行 Financial Close 授权。</div>';
+  else if(total >= 75) recBlock = '<div class="rec"><b>建议：</b>项目已达 G3 / BID READY 门槛。建议提交投标授权，同时推进 CPs 清单落实。</div>';
+  else if(total >= 65) recBlock = '<div class="rec"><b>建议：</b>项目处于概念阶段成熟度（G2）。允许继续开发投入，但需在 90 天内推进 ICGAR 与环评批复。</div>';
+  else if(total >= 55) recBlock = '<div class="rec"><b>建议：</b>项目刚越过 G1 立项门槛。建议加大资源投入但保持审慎，重点补齐薄弱环节。</div>';
+  else recBlock = '<div class="rec"><b>建议：</b>项目尚未达到 G1 立项门槛，不建议此时投入实质性开发预算。需先补齐关键前期工作。</div>';
+
+  if(killers.length){
+    recBlock += `<div class="rec" style="border-left-color:#c8372d;background:rgba(200,55,45,0.08)"><b>🚫 一票否决项触发：</b>${killers.join('、')} 未满足核心门槛要求，必须优先解决。</div>`;
+  }
+
+  const html = `
+    <h3>评审意见书 · Assessment Memo</h3>
+    <p style="color:var(--mute);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase">Generated ${new Date().toLocaleString()}</p>
+    <hr style="margin:14px 0;border:none;border-top:1px solid var(--ink)">
+    <p><b>项目：</b>${pname} · ${tech} · ${mw} MW</p>
+    <p><b>综合得分：</b><span style="font-size:20px;font-weight:700;color:var(--accent)">${total.toFixed(1)} / 100</span> → <b>${rating}</b></p>
+
+    <h4 style="font-family:'Fraunces',serif;font-size:16px;margin:14px 0 6px">优势维度</h4>
+    <p>${strengths.length? strengths.join(' · ') : '尚无明显优势维度，项目处于早期。'}</p>
+
+    <h4 style="font-family:'Fraunces',serif;font-size:16px;margin:14px 0 6px">薄弱维度（&lt; 50%）</h4>
+    ${weakTop.length? weakTop.map(w=>`<div class="rec">${w.name} (${w.pct.toFixed(0)}%)${w.gate.length?'<br><small>门槛要求：'+w.gate.join('、')+'</small>':''}</div>`).join('') : '<p>无严重薄弱环节。</p>'}
+
+    <h4 style="font-family:'Fraunces',serif;font-size:16px;margin:14px 0 6px">评审结论</h4>
+    ${recBlock}
+
+    <p style="margin-top:20px;font-size:12px;color:var(--mute)">本报告由系统根据评审人输入自动生成，仅为决策辅助；最终决定需结合上会讨论与外部顾问意见。</p>
+  `;
+  out.innerHTML = html;
+  out.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function resetAll(){
+  if(!confirm('确定重置所有评分和输入吗？')) return;
+  Object.keys(state).forEach(k => { state[k] = {score:null, note:''}; });
+  document.querySelectorAll('.score-radio input').forEach(i => i.checked = false);
+  document.querySelectorAll('.score-note textarea').forEach(t => t.value = '');
+  document.querySelectorAll('.project-info input, .project-info select').forEach(i => {
+    if(i.type === 'date') i.valueAsDate = new Date();
+    else if(i.tagName === 'SELECT') i.selectedIndex = 0;
+    else i.value = '';
+  });
+  document.getElementById('report-output').classList.remove('show');
+  renderSidebar();
+}
+
+// ============ INIT ============
+renderCategories();
+
+</script>
+
+</body>
+</html>
